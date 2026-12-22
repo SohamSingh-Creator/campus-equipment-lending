@@ -1,0 +1,10 @@
+target/
+data/
+uploads/
+.git/
+.github/
+.idea/
+.vscode/
+*.md
+postman/
+.DS_Store

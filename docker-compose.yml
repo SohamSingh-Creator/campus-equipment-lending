@@ -1,0 +1,40 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: campus-lending-db
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-campus_lending}
+      POSTGRES_USER: ${POSTGRES_USER:-campus_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-campus_pass}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-campus_user} -d ${POSTGRES_DB:-campus_lending}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  app:
+    build: .
+    container_name: campus-lending-api
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: postgres
+      DB_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-campus_lending}
+      DB_USERNAME: ${POSTGRES_USER:-campus_user}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:-campus_pass}
+      JWT_SECRET: ${JWT_SECRET:-change-this-docker-jwt-secret-key-to-32-plus-chars}
+      UPLOAD_DIR: /app/uploads
+      SEED_ENABLED: "true"
+    ports:
+      - "8080:8080"
+    volumes:
+      - uploads_data:/app/uploads
+
+volumes:
+  postgres_data:
+  uploads_data:

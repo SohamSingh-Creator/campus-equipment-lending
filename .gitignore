@@ -1,0 +1,24 @@
+target/
+!.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
+
+### Local runtime data ###
+data/
+uploads/
+*.mv.db
+*.trace.db
+
+### Environment ###
+.env
+.env.local
+
+### IDEs & OS ###
+.idea/
+*.iml
+.vscode/
+.settings/
+.project
+.classpath
+.DS_Store
+*.log
