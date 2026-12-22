@@ -5,12 +5,11 @@ import edu.sst.campusequipmentlending.dto.LendingDeskProfilePatchRequest;
 import edu.sst.campusequipmentlending.dto.LendingDeskProfileReplaceRequest;
 import edu.sst.campusequipmentlending.dto.LendingDeskProfileResponse;
 import edu.sst.campusequipmentlending.entity.LendingDeskProfile;
-import edu.sst.campusequipmentlending.exception.BadRequestException;
-import edu.sst.campusequipmentlending.exception.ConflictException;
-import edu.sst.campusequipmentlending.exception.ResourceNotFoundException;
 import edu.sst.campusequipmentlending.repository.LendingDeskProfileRepository;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -71,13 +70,13 @@ public class LendingDeskProfileService {
 
         if (request.deskName() != null) {
             if (request.deskName().isBlank()) {
-                throw new BadRequestException("Desk name must not be blank");
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Desk name must not be blank");
             }
             profile.setDeskName(request.deskName().trim());
         }
         if (request.email() != null) {
             if (request.email().isBlank()) {
-                throw new BadRequestException("Contact email must not be blank");
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Contact email must not be blank");
             }
             String normalizedEmail = normalizeEmail(request.email());
             ensureEmailAvailable(normalizedEmail, id);
@@ -103,13 +102,15 @@ public class LendingDeskProfileService {
 
     private LendingDeskProfile getEntityOrThrow(Long id) {
         return profileRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("LendingDeskProfile not found with id: " + id));
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "LendingDeskProfile not found with id: " + id));
     }
 
     private void ensureEmailAvailable(String normalizedEmail, Long currentId) {
         profileRepository.findByEmailIgnoreCase(normalizedEmail).ifPresent(existing -> {
             if (currentId == null || !existing.getId().equals(currentId)) {
-                throw new ConflictException("A lending desk profile already exists with email: " + normalizedEmail);
+                throw new ResponseStatusException(
+                        HttpStatus.CONFLICT, "A lending desk profile already exists with email: " + normalizedEmail);
             }
         });
     }

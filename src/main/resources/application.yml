@@ -10,40 +10,10 @@ spring:
     hibernate:
       ddl-auto: update
     open-in-view: false
-    properties:
-      hibernate:
-        format_sql: false
   h2:
     console:
       enabled: true
       path: /h2-console
-  servlet:
-    multipart:
-      max-file-size: 5MB
-      max-request-size: 6MB
 
 server:
   port: ${SERVER_PORT:8080}
-
-management:
-  endpoints:
-    web:
-      exposure:
-        include: health,info
-
-springdoc:
-  swagger-ui:
-    path: /swagger-ui.html
-  api-docs:
-    path: /v3/api-docs
-
-app:
-  jwt:
-    # Override JWT_SECRET in production with at least 32 characters
-    secret: ${JWT_SECRET:campus-equipment-lending-local-dev-secret-key-2026-please-change}
-    expiration-minutes: ${JWT_EXPIRATION_MINUTES:120}
-  upload:
-    dir: ${UPLOAD_DIR:./uploads}
-    max-bytes: 5242880
-  seed:
-    enabled: ${SEED_ENABLED:true}

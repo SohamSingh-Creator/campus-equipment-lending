@@ -11,12 +11,3 @@ spring:
   h2:
     console:
       enabled: false
-
-app:
-  jwt:
-    secret: test-jwt-secret-key-campus-equipment-lending-at-least-32-chars
-    expiration-minutes: 60
-  upload:
-    dir: ./target/test-uploads
-  seed:
-    enabled: false

@@ -2,8 +2,8 @@ package edu.sst.campusequipmentlending;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import edu.sst.campusequipmentlending.entity.Role;
-import edu.sst.campusequipmentlending.entity.UserAccount;
+import edu.sst.campusequipmentlending.repository.EquipmentItemRepository;
+import edu.sst.campusequipmentlending.repository.LendingDeskProfileRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -35,15 +35,15 @@ class CampusEquipmentLendingLab02IntegrationTest {
     private ObjectMapper objectMapper;
 
     @Autowired
-    private TestSupport testSupport;
+    private EquipmentItemRepository itemRepository;
 
-    private String staffBearer;
+    @Autowired
+    private LendingDeskProfileRepository profileRepository;
 
     @BeforeEach
     void setUp() {
-        testSupport.resetDatabase();
-        UserAccount staff = testSupport.createUser("Staff One", "staff@campus.test", "StaffPass123!", Role.STAFF);
-        staffBearer = testSupport.bearerFor(staff);
+        itemRepository.deleteAll();
+        profileRepository.deleteAll();
     }
 
     @Test
@@ -58,7 +58,6 @@ class CampusEquipmentLendingLab02IntegrationTest {
                 }
                 """;
         MvcResult createProfileRes = mockMvc.perform(post("/api/profiles")
-                        .header("Authorization", staffBearer)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(profilePayload))
                 .andExpect(status().isCreated())
@@ -73,7 +72,6 @@ class CampusEquipmentLendingLab02IntegrationTest {
 
         // 2. Duplicate contact email ignore-case -> 409
         mockMvc.perform(post("/api/profiles")
-                        .header("Authorization", staffBearer)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(profilePayload.replace("media-desk@example.test", "MEDIA-DESK@example.test")))
                 .andExpect(status().isConflict());
@@ -88,7 +86,6 @@ class CampusEquipmentLendingLab02IntegrationTest {
                 }
                 """.formatted(profileId);
         MvcResult createItemRes = mockMvc.perform(post("/api/listings")
-                        .header("Authorization", staffBearer)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(itemPayload))
                 .andExpect(status().isCreated())
@@ -100,32 +97,27 @@ class CampusEquipmentLendingLab02IntegrationTest {
         long itemId = objectMapper.readTree(createItemRes.getResponse().getContentAsString()).get("id").asLong();
 
         // 4. Mixed-case tag search returns distinct record once; no match returns []
-        mockMvc.perform(get("/api/profiles/search").param("tag", "MeDiA")
-                        .header("Authorization", staffBearer))
+        mockMvc.perform(get("/api/profiles/search").param("tag", "MeDiA"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$", hasSize(1)))
                 .andExpect(jsonPath("$[0].id").value(profileId));
 
-        mockMvc.perform(get("/api/listings/search").param("tag", "CAMERA")
-                        .header("Authorization", staffBearer))
+        mockMvc.perform(get("/api/listings/search").param("tag", "CAMERA"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$", hasSize(1)))
                 .andExpect(jsonPath("$[0].id").value(itemId));
 
-        mockMvc.perform(get("/api/listings/search").param("tag", "nonexistent")
-                        .header("Authorization", staffBearer))
+        mockMvc.perform(get("/api/listings/search").param("tag", "nonexistent"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$", hasSize(0)));
 
         // 5. Retrieve listings by owner (existing -> list, unknown -> 404)
-        mockMvc.perform(get("/api/listings/by-owner/{ownerId}", profileId)
-                        .header("Authorization", staffBearer))
+        mockMvc.perform(get("/api/listings/by-owner/{ownerId}", profileId))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$", hasSize(1)))
                 .andExpect(jsonPath("$[0].id").value(itemId));
 
-        mockMvc.perform(get("/api/listings/by-owner/{ownerId}", 99999L)
-                        .header("Authorization", staffBearer))
+        mockMvc.perform(get("/api/listings/by-owner/{ownerId}", 99999L))
                 .andExpect(status().isNotFound());
 
         // 6. PUT replaces full editable state while preserving ID
@@ -138,7 +130,6 @@ class CampusEquipmentLendingLab02IntegrationTest {
                 }
                 """;
         mockMvc.perform(put("/api/profiles/{id}", profileId)
-                        .header("Authorization", staffBearer)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(replaceProfilePayload))
                 .andExpect(status().isOk())
@@ -154,7 +145,6 @@ class CampusEquipmentLendingLab02IntegrationTest {
                 }
                 """;
         mockMvc.perform(patch("/api/profiles/{id}", profileId)
-                        .header("Authorization", staffBearer)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(patchProfilePayload))
                 .andExpect(status().isOk())
@@ -164,7 +154,6 @@ class CampusEquipmentLendingLab02IntegrationTest {
 
         // 8. PATCH with blank required string -> 400
         mockMvc.perform(patch("/api/profiles/{id}", profileId)
-                        .header("Authorization", staffBearer)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 { "deskName": "   " }
@@ -172,16 +161,13 @@ class CampusEquipmentLendingLab02IntegrationTest {
                 .andExpect(status().isBadRequest());
 
         // 9. Blank tag search -> 400, missing record -> 404, invalid owner -> 404
-        mockMvc.perform(get("/api/profiles/search").param("tag", "  ")
-                        .header("Authorization", staffBearer))
+        mockMvc.perform(get("/api/profiles/search").param("tag", "  "))
                 .andExpect(status().isBadRequest());
 
-        mockMvc.perform(get("/api/listings/{id}", 99999L)
-                        .header("Authorization", staffBearer))
+        mockMvc.perform(get("/api/listings/{id}", 99999L))
                 .andExpect(status().isNotFound());
 
         mockMvc.perform(post("/api/listings")
-                        .header("Authorization", staffBearer)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {
@@ -193,7 +179,6 @@ class CampusEquipmentLendingLab02IntegrationTest {
 
         // 10. Invalid email -> 400
         mockMvc.perform(post("/api/profiles")
-                        .header("Authorization", staffBearer)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {

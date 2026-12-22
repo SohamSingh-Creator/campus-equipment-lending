@@ -8,7 +8,6 @@ import edu.sst.campusequipmentlending.service.LendingDeskProfileService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -32,7 +31,6 @@ public class LendingDeskProfileController {
     }
 
     @PostMapping
-    @PreAuthorize("hasRole('STAFF')")
     public ResponseEntity<LendingDeskProfileResponse> create(@Valid @RequestBody LendingDeskProfileCreateRequest req) {
         return ResponseEntity.status(HttpStatus.CREATED).body(profileService.create(req));
     }
@@ -48,7 +46,6 @@ public class LendingDeskProfileController {
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasRole('STAFF')")
     public ResponseEntity<LendingDeskProfileResponse> replace(
             @PathVariable Long id,
             @Valid @RequestBody LendingDeskProfileReplaceRequest req
@@ -57,7 +54,6 @@ public class LendingDeskProfileController {
     }
 
     @PatchMapping("/{id}")
-    @PreAuthorize("hasRole('STAFF')")
     public ResponseEntity<LendingDeskProfileResponse> patch(
             @PathVariable Long id,
             @Valid @RequestBody LendingDeskProfilePatchRequest req

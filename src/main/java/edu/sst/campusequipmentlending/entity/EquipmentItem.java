@@ -13,17 +13,13 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
-import jakarta.persistence.UniqueConstraint;
 
 import java.time.Instant;
 import java.util.LinkedHashSet;
 import java.util.Set;
 
 @Entity
-@Table(
-        name = "equipment_items",
-        uniqueConstraints = @UniqueConstraint(name = "uk_equipment_asset_tag", columnNames = "asset_tag")
-)
+@Table(name = "equipment_items")
 public class EquipmentItem {
 
     @Id
@@ -32,9 +28,6 @@ public class EquipmentItem {
 
     @Column(name = "asset_name", nullable = false, length = 150)
     private String assetName;
-
-    @Column(name = "asset_tag", nullable = false, length = 80)
-    private String assetTag;
 
     @Column(name = "description", length = 1000)
     private String description;
@@ -50,19 +43,6 @@ public class EquipmentItem {
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "owner_id", nullable = false)
     private LendingDeskProfile owner;
-
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "category_id")
-    private Category category;
-
-    @Column(name = "retired", nullable = false)
-    private boolean retired = false;
-
-    @Column(name = "image_path", length = 255)
-    private String imagePath;
-
-    @Column(name = "image_content_type", length = 100)
-    private String imageContentType;
 
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
@@ -94,14 +74,6 @@ public class EquipmentItem {
         this.assetName = assetName;
     }
 
-    public String getAssetTag() {
-        return assetTag;
-    }
-
-    public void setAssetTag(String assetTag) {
-        this.assetTag = assetTag;
-    }
-
     public String getDescription() {
         return description;
     }
@@ -124,38 +96,6 @@ public class EquipmentItem {
 
     public void setOwner(LendingDeskProfile owner) {
         this.owner = owner;
-    }
-
-    public Category getCategory() {
-        return category;
-    }
-
-    public void setCategory(Category category) {
-        this.category = category;
-    }
-
-    public boolean isRetired() {
-        return retired;
-    }
-
-    public void setRetired(boolean retired) {
-        this.retired = retired;
-    }
-
-    public String getImagePath() {
-        return imagePath;
-    }
-
-    public void setImagePath(String imagePath) {
-        this.imagePath = imagePath;
-    }
-
-    public String getImageContentType() {
-        return imageContentType;
-    }
-
-    public void setImageContentType(String imageContentType) {
-        this.imageContentType = imageContentType;
     }
 
     public Instant getCreatedAt() {

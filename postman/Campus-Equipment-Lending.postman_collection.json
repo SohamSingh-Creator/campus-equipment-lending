@@ -1,148 +1,20 @@
 {
   "info": {
-    "name": "Campus Equipment Lending API",
-    "description": "Complete Postman collection for Campus Equipment Lending (Lab 02 + Final Project). Run Auth requests first to populate bearer tokens automatically.",
+    "name": "Campus Equipment Lending (Lab 02)",
+    "description": "Postman collection for Lab 02: LendingDeskProfile and EquipmentItem CRUD, search, owner lookup, and error cases.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
     { "key": "baseUrl", "value": "http://localhost:8080" },
-    { "key": "staffToken", "value": "" },
-    { "key": "staff2Token", "value": "" },
-    { "key": "aliceToken", "value": "" },
-    { "key": "bobToken", "value": "" },
     { "key": "profileId", "value": "1" },
-    { "key": "itemId", "value": "1" },
-    { "key": "categoryId", "value": "1" },
-    { "key": "loanId", "value": "" },
-    { "key": "notificationId", "value": "" }
+    { "key": "itemId", "value": "1" }
   ],
   "item": [
     {
-      "name": "1. Auth",
+      "name": "1. LendingDeskProfile",
       "item": [
         {
-          "name": "Login Staff 1",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "exec": [
-                  "if (pm.response.code === 200) {",
-                  "  pm.collectionVariables.set('staffToken', pm.response.json().token);",
-                  "}"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "url": "{{baseUrl}}/api/auth/login",
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"email\": \"staff1@campus.test\",\n  \"password\": \"StaffPass123!\"\n}"
-            }
-          }
-        },
-        {
-          "name": "Login Staff 2",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "exec": [
-                  "if (pm.response.code === 200) {",
-                  "  pm.collectionVariables.set('staff2Token', pm.response.json().token);",
-                  "}"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "url": "{{baseUrl}}/api/auth/login",
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"email\": \"staff2@campus.test\",\n  \"password\": \"StaffPass123!\"\n}"
-            }
-          }
-        },
-        {
-          "name": "Login Student Alice",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "exec": [
-                  "if (pm.response.code === 200) {",
-                  "  pm.collectionVariables.set('aliceToken', pm.response.json().token);",
-                  "}"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "url": "{{baseUrl}}/api/auth/login",
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"email\": \"alice@campus.test\",\n  \"password\": \"StudentPass123!\"\n}"
-            }
-          }
-        },
-        {
-          "name": "Login Student Bob",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "exec": [
-                  "if (pm.response.code === 200) {",
-                  "  pm.collectionVariables.set('bobToken', pm.response.json().token);",
-                  "}"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "url": "{{baseUrl}}/api/auth/login",
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"email\": \"bob@campus.test\",\n  \"password\": \"StudentPass123!\"\n}"
-            }
-          }
-        },
-        {
-          "name": "Register New Student",
-          "request": {
-            "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "url": "{{baseUrl}}/api/auth/register",
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"fullName\": \"Carol Student\",\n  \"email\": \"carol@campus.test\",\n  \"password\": \"Password123!\"\n}"
-            }
-          }
-        },
-        {
-          "name": "Get Current User (/me)",
-          "request": {
-            "method": "GET",
-            "header": [{ "key": "Authorization", "value": "Bearer {{aliceToken}}" }],
-            "url": "{{baseUrl}}/api/auth/me"
-          }
-        }
-      ]
-    },
-    {
-      "name": "2. Lending Desk Profiles (Lab 02)",
-      "item": [
-        {
-          "name": "Create Profile",
+          "name": "Create Media Lab Lending Desk",
           "event": [
             {
               "listen": "test",
@@ -157,14 +29,23 @@
           ],
           "request": {
             "method": "POST",
-            "header": [
-              { "key": "Authorization", "value": "Bearer {{staffToken}}" },
-              { "key": "Content-Type", "value": "application/json" }
-            ],
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
             "url": "{{baseUrl}}/api/profiles",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"deskName\": \"Audio Studio Desk\",\n  \"email\": \"audio-studio@example.test\",\n  \"equipmentSummary\": \"Studio mics, mixers, and headphones\",\n  \"tags\": [\"audio\", \"studio\"]\n}"
+              "raw": "{\n  \"deskName\": \"Media Lab Lending Desk\",\n  \"email\": \"media-desk@example.test\",\n  \"equipmentSummary\": \"Camera and audio equipment\",\n  \"tags\": [\"media\"]\n}"
+            }
+          }
+        },
+        {
+          "name": "Duplicate Email (expect 409)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/profiles",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"deskName\": \"Duplicate Desk\",\n  \"email\": \"MEDIA-DESK@example.test\",\n  \"equipmentSummary\": \"Test\",\n  \"tags\": [\"media\"]\n}"
             }
           }
         },
@@ -172,7 +53,6 @@
           "name": "List All Profiles",
           "request": {
             "method": "GET",
-            "header": [{ "key": "Authorization", "value": "Bearer {{aliceToken}}" }],
             "url": "{{baseUrl}}/api/profiles"
           }
         },
@@ -180,7 +60,6 @@
           "name": "Get Profile By ID",
           "request": {
             "method": "GET",
-            "header": [{ "key": "Authorization", "value": "Bearer {{aliceToken}}" }],
             "url": "{{baseUrl}}/api/profiles/{{profileId}}"
           }
         },
@@ -188,14 +67,11 @@
           "name": "Replace Profile (PUT)",
           "request": {
             "method": "PUT",
-            "header": [
-              { "key": "Authorization", "value": "Bearer {{staffToken}}" },
-              { "key": "Content-Type", "value": "application/json" }
-            ],
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
             "url": "{{baseUrl}}/api/profiles/{{profileId}}",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"deskName\": \"Audio Studio Desk A\",\n  \"email\": \"audio-studio@example.test\",\n  \"equipmentSummary\": \"Updated studio inventory\",\n  \"tags\": [\"audio\", \"podcast\"]\n}"
+              "raw": "{\n  \"deskName\": \"Media Lab Desk Updated\",\n  \"email\": \"media-desk@example.test\",\n  \"equipmentSummary\": \"Cameras, lenses, and microphones\",\n  \"tags\": [\"media\", \"audio\"]\n}"
             }
           }
         },
@@ -203,14 +79,11 @@
           "name": "Patch Profile (PATCH with explicit null)",
           "request": {
             "method": "PATCH",
-            "header": [
-              { "key": "Authorization", "value": "Bearer {{staffToken}}" },
-              { "key": "Content-Type", "value": "application/json" }
-            ],
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
             "url": "{{baseUrl}}/api/profiles/{{profileId}}",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"deskName\": null,\n  \"equipmentSummary\": \"Only summary updated; deskName preserved\"\n}"
+              "raw": "{\n  \"deskName\": null,\n  \"equipmentSummary\": \"Patched summary only\"\n}"
             }
           }
         },
@@ -218,84 +91,16 @@
           "name": "Search Profiles By Tag (mixed case)",
           "request": {
             "method": "GET",
-            "header": [{ "key": "Authorization", "value": "Bearer {{aliceToken}}" }],
             "url": "{{baseUrl}}/api/profiles/search?tag=MeDiA"
           }
         }
       ]
     },
     {
-      "name": "3. Categories & Equipment Listings",
+      "name": "2. EquipmentItem",
       "item": [
         {
-          "name": "List Categories",
-          "request": {
-            "method": "GET",
-            "header": [{ "key": "Authorization", "value": "Bearer {{aliceToken}}" }],
-            "url": "{{baseUrl}}/api/categories"
-          }
-        },
-        {
-          "name": "Create Category (Staff)",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "exec": [
-                  "if (pm.response.code === 201) {",
-                  "  pm.collectionVariables.set('categoryId', pm.response.json().id);",
-                  "}"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "POST",
-            "header": [
-              { "key": "Authorization", "value": "Bearer {{staffToken}}" },
-              { "key": "Content-Type", "value": "application/json" }
-            ],
-            "url": "{{baseUrl}}/api/categories",
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"name\": \"Lighting\",\n  \"description\": \"LED panels and softboxes\"\n}"
-            }
-          }
-        },
-        {
-          "name": "List All Listings",
-          "request": {
-            "method": "GET",
-            "header": [{ "key": "Authorization", "value": "Bearer {{aliceToken}}" }],
-            "url": "{{baseUrl}}/api/listings"
-          }
-        },
-        {
-          "name": "Filter Catalog By Category & Dates",
-          "request": {
-            "method": "GET",
-            "header": [{ "key": "Authorization", "value": "Bearer {{aliceToken}}" }],
-            "url": "{{baseUrl}}/api/listings?categoryId=1&startDate=2026-12-25&endDate=2026-12-28"
-          }
-        },
-        {
-          "name": "Search Listings By Tag (mixed case)",
-          "request": {
-            "method": "GET",
-            "header": [{ "key": "Authorization", "value": "Bearer {{aliceToken}}" }],
-            "url": "{{baseUrl}}/api/listings/search?tag=CaMeRa"
-          }
-        },
-        {
-          "name": "Find Listings By Owner",
-          "request": {
-            "method": "GET",
-            "header": [{ "key": "Authorization", "value": "Bearer {{aliceToken}}" }],
-            "url": "{{baseUrl}}/api/listings/by-owner/1"
-          }
-        },
-        {
-          "name": "Create Listing (Staff)",
+          "name": "Create Camera CAM-014",
           "event": [
             {
               "listen": "test",
@@ -310,160 +115,71 @@
           ],
           "request": {
             "method": "POST",
-            "header": [
-              { "key": "Authorization", "value": "Bearer {{staffToken}}" },
-              { "key": "Content-Type", "value": "application/json" }
-            ],
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
             "url": "{{baseUrl}}/api/listings",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"assetName\": \"LED Panel LT-009\",\n  \"assetTag\": \"LT-009\",\n  \"description\": \"Bi-color LED light kit with stand\",\n  \"tags\": [\"lighting\"],\n  \"ownerId\": 1,\n  \"categoryId\": 1\n}"
+              "raw": "{\n  \"assetName\": \"Camera CAM-014\",\n  \"description\": \"Mirrorless camera kit with battery and bag\",\n  \"tags\": [\"camera\"],\n  \"ownerId\": {{profileId}}\n}"
             }
           }
         },
         {
-          "name": "Upload Listing Image (Staff)",
-          "request": {
-            "method": "POST",
-            "header": [{ "key": "Authorization", "value": "Bearer {{staffToken}}" }],
-            "url": "{{baseUrl}}/api/listings/{{itemId}}/image",
-            "body": {
-              "mode": "formdata",
-              "formdata": [{ "key": "file", "type": "file", "src": "" }]
-            }
-          }
-        },
-        {
-          "name": "Get Listing Image",
+          "name": "List All Listings",
           "request": {
             "method": "GET",
-            "header": [{ "key": "Authorization", "value": "Bearer {{aliceToken}}" }],
-            "url": "{{baseUrl}}/api/listings/{{itemId}}/image"
+            "url": "{{baseUrl}}/api/listings"
           }
         },
         {
-          "name": "Retire Listing (Staff)",
+          "name": "Get Listing By ID",
           "request": {
-            "method": "POST",
-            "header": [{ "key": "Authorization", "value": "Bearer {{staffToken}}" }],
-            "url": "{{baseUrl}}/api/listings/{{itemId}}/retire"
+            "method": "GET",
+            "url": "{{baseUrl}}/api/listings/{{itemId}}"
           }
-        }
-      ]
-    },
-    {
-      "name": "4. Loans & Handover Workflow",
-      "item": [
+        },
         {
-          "name": "Create Loan Request (Alice)",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "exec": [
-                  "if (pm.response.code === 201) {",
-                  "  pm.collectionVariables.set('loanId', pm.response.json().id);",
-                  "}"
-                ]
-              }
-            }
-          ],
+          "name": "Replace Listing (PUT)",
           "request": {
-            "method": "POST",
-            "header": [
-              { "key": "Authorization", "value": "Bearer {{aliceToken}}" },
-              { "key": "Content-Type", "value": "application/json" }
-            ],
-            "url": "{{baseUrl}}/api/loans",
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/listings/{{itemId}}",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"itemId\": 1,\n  \"startDate\": \"2026-12-25\",\n  \"endDate\": \"2026-12-28\",\n  \"purpose\": \"Student documentary shoot\"\n}"
+              "raw": "{\n  \"assetName\": \"Camera CAM-014 Pro\",\n  \"description\": \"Mirrorless camera kit with 2 batteries and bag\",\n  \"tags\": [\"camera\", \"video\"],\n  \"ownerId\": {{profileId}}\n}"
             }
           }
         },
         {
-          "name": "List My Loans (Alice)",
-          "request": {
-            "method": "GET",
-            "header": [{ "key": "Authorization", "value": "Bearer {{aliceToken}}" }],
-            "url": "{{baseUrl}}/api/loans"
-          }
-        },
-        {
-          "name": "Approve Loan (Staff 1)",
-          "request": {
-            "method": "POST",
-            "header": [
-              { "key": "Authorization", "value": "Bearer {{staffToken}}" },
-              { "key": "Content-Type", "value": "application/json" }
-            ],
-            "url": "{{baseUrl}}/api/loans/{{loanId}}/approve",
-            "body": { "mode": "raw", "raw": "{\n  \"note\": \"Approved for pickup at Media Lab\"\n}" }
-          }
-        },
-        {
-          "name": "Verify Bob Cannot Read Alice's Loan (expect 403)",
-          "request": {
-            "method": "GET",
-            "header": [{ "key": "Authorization", "value": "Bearer {{bobToken}}" }],
-            "url": "{{baseUrl}}/api/loans/{{loanId}}"
-          }
-        },
-        {
-          "name": "Record Pickup (Staff)",
-          "request": {
-            "method": "POST",
-            "header": [
-              { "key": "Authorization", "value": "Bearer {{staffToken}}" },
-              { "key": "Content-Type", "value": "application/json" }
-            ],
-            "url": "{{baseUrl}}/api/loans/{{loanId}}/pickup",
-            "body": { "mode": "raw", "raw": "{\n  \"note\": \"Checked battery and bag\"\n}" }
-          }
-        },
-        {
-          "name": "Record Return (Staff)",
-          "request": {
-            "method": "POST",
-            "header": [
-              { "key": "Authorization", "value": "Bearer {{staffToken}}" },
-              { "key": "Content-Type", "value": "application/json" }
-            ],
-            "url": "{{baseUrl}}/api/loans/{{loanId}}/return",
-            "body": { "mode": "raw", "raw": "{\n  \"note\": \"Returned in good condition\"\n}" }
-          }
-        }
-      ]
-    },
-    {
-      "name": "5. Notifications",
-      "item": [
-        {
-          "name": "Get My Notifications (Alice)",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "exec": [
-                  "if (pm.response.code === 200 && pm.response.json().length > 0) {",
-                  "  pm.collectionVariables.set('notificationId', pm.response.json()[0].id);",
-                  "}"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "GET",
-            "header": [{ "key": "Authorization", "value": "Bearer {{aliceToken}}" }],
-            "url": "{{baseUrl}}/api/notifications"
-          }
-        },
-        {
-          "name": "Mark Notification Read",
+          "name": "Patch Listing (PATCH)",
           "request": {
             "method": "PATCH",
-            "header": [{ "key": "Authorization", "value": "Bearer {{aliceToken}}" }],
-            "url": "{{baseUrl}}/api/notifications/{{notificationId}}/read"
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/listings/{{itemId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"description\": \"Patched description only\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Search Listings By Tag (mixed case)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/listings/search?tag=CAMERA"
+          }
+        },
+        {
+          "name": "Find Listings By Owner",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/listings/by-owner/{{profileId}}"
+          }
+        },
+        {
+          "name": "Find Listings By Unknown Owner (expect 404)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/listings/by-owner/99999"
           }
         }
       ]
